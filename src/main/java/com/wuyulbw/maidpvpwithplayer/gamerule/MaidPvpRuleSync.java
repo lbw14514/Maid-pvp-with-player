@@ -1,5 +1,6 @@
 package com.wuyulbw.maidpvpwithplayer.gamerule;
 
+import com.wuyulbw.maidpvpwithplayer.MaidPvpWithPlayer;
 import com.wuyulbw.maidpvpwithplayer.config.AttackPlayerConfig;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameRules;
@@ -26,6 +27,9 @@ public final class MaidPvpRuleSync {
      * {@link #onConfigReloading}, which hands the work to the server thread first.
      */
     private static boolean applyingFromConfig;
+
+    // 配置未加载的提示只打一次
+    private static boolean notLoadedWarned;
 
     private MaidPvpRuleSync() {
     }
@@ -55,6 +59,16 @@ public final class MaidPvpRuleSync {
     }
 
     private static void apply(MinecraftServer server) {
+        // 配置未加载时读到的是默认值 写进规则会覆盖存档 所以跳过同步
+        if (!AttackPlayerConfig.SPEC.isLoaded()) {
+            if (!notLoadedWarned) {
+                notLoadedWarned = true;
+                MaidPvpWithPlayer.LOGGER.warn(
+                        "[Maid PvP with Player] Config is not loaded, skipping the game rule sync, "
+                                + "the saved game rules are left untouched.");
+            }
+            return;
+        }
         applyingFromConfig = true;
         try {
             GameRules rules = server.getGameRules();

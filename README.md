@@ -77,7 +77,7 @@
 | --- | --- |
 | 专用服务端 | `<服务端目录>/config/maid_pvp_with_player-server.toml` |
 | 单人游戏 | `.minecraft/config/maid_pvp_with_player-server.toml` |
-| 只为某个存档覆盖 | 客户端 `.minecraft/saves/<存档名>/serverconfig/`；服务端 `<服务端目录>/world/serverconfig/` |
+| 只为某个存档覆盖 | 客户端 `.minecraft/saves/<存档名>/serverconfig/` 或服务端 `<服务端目录>/world/serverconfig/` |
 
 单人游戏也可以在「模组 → Maid PvP with Player → 配置」界面里改；连他人服务器时该界面不可编辑，需服主改文件。
 
