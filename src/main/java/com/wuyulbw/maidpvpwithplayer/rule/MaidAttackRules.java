@@ -10,18 +10,17 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The decision logic: "may this maid attack this player?".
- * <p>
- * Kept out of the mixin class on purpose, mixin classes should only contain injectors.
+ * 判定 这只女仆能不能打这个玩家
+ * 判定不写在 mixin 里 mixin 只留注入
  */
 public final class MaidAttackRules {
     private MaidAttackRules() {
     }
 
     /**
-     * @param maidObject the maid entity (passed as {@link Object} so the mixin needs no maid types)
-     * @param target     the entity the maid wants to attack
-     * @return {@code null} to keep the Touhou Little Maid behaviour, otherwise the forced result
+     * @param maidObject 女仆实体 用 Object 传是为了 mixin 不需要女仆类型
+     * @param target     女仆想攻击的目标
+     * @return null 表示交回车万女仆原版逻辑 否则这个就是强制结果
      */
     @Nullable
     public static Boolean canAttackPlayer(Object maidObject, LivingEntity target) {
@@ -32,7 +31,7 @@ public final class MaidAttackRules {
             return null;
         }
         Level level = maid.level();
-        // The master switch is off, keep vanilla / Touhou Little Maid behaviour.
+        // 总开关关着 交回车万女仆原版逻辑
         if (!MaidPvpGameRules.attackPlayer(level)) {
             return null;
         }
@@ -40,30 +39,19 @@ public final class MaidAttackRules {
         AttackListType attackListType = null;
         if (MaidPvpGameRules.respectAttackList(level)) {
             attackListType = MaidAttackList.getAttackListType(maid, MaidAttackList.playerId());
-            // "Automatic friendly" mode: a maid that has no 'minecraft:player' entry in its attack
-            // list, or that has it set to "friendly", never attacks players.
-            if (attackListType == null || attackListType == AttackListType.FRIENDLY) {
-                return false;
-            }
         }
 
-        // The owner protection wins over everything else.
+        // 主人保护优先于一切 包括列表
         if (maid.isOwnedBy(player) && !MaidPvpGameRules.attackOwner(level)) {
             return false;
         }
 
-        // "neutral": only fight back when provoked.
-        if (attackListType == AttackListType.NEUTRAL && !isProvoked(maid, player)) {
-            return false;
-        }
-
-        // "hostile", or the attack list is not consulted at all: attack.
-        return true;
+        return MaidAttackDecision.mayAttackPlayer(
+                MaidPvpGameRules.respectAttackList(level), attackListType, isProvoked(maid, player));
     }
 
     /**
-     * Same rules Touhou Little Maid uses for neutral mobs: the maid joins the fight when the
-     * player hurt the owner, when the owner attacked the player, or when the player hurt the maid.
+     * 沿用车万女仆对中立生物的定义 玩家打过主人 主人打过玩家 或者玩家打过女仆 都算被挑衅
      */
     private static boolean isProvoked(TamableAnimal maid, Player player) {
         if (maid.getOwner() instanceof Player owner) {

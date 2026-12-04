@@ -8,15 +8,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Touhou Little Maid's {@code EntityMaid#canAttack(LivingEntity)} delegates to the current
- * attack task, and {@code IAttackTask#canAttack} always returns {@code false} for players.
+ * 车万女仆的 {@code EntityMaid#canAttack(LivingEntity)} 转给当前攻击任务判断 而
+ * {@code IAttackTask#canAttack} 对玩家一律返回 {@code false}
  * <p>
- * Injecting at the head of {@code EntityMaid#canAttack} is the single choke point every
- * target search ({@code IAttackTask#findFirstValidAttackTarget}) goes through, so overriding
- * the result here is enough to let maids attack players.
+ * 在 canAttack 头部注入 是所有索敌路径（{@code IAttackTask#findFirstValidAttackTarget}）的唯一入口
+ * 在这里改结果就够
  * <p>
- * The target is referenced by name on purpose, so this mod does not need the maid mod as a
- * compile dependency.
+ * 目标类按名字引用 所以不需要把女仆 mod 当编译依赖
  */
 @Mixin(targets = "com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid")
 public abstract class EntityMaidCanAttackMixin {

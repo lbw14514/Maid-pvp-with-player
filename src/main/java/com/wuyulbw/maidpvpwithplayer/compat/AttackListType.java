@@ -3,20 +3,19 @@ package com.wuyulbw.maidpvpwithplayer.compat;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mirror of Touhou Little Maid's {@code MonsterType} enum, so this mod does not need a
- * compile time dependency on the maid mod.
+ * 车万女仆 MonsterType 的镜像 这样不必把女仆 mod 当编译依赖
  */
 public enum AttackListType {
     /**
-     * The maid always attacks this entity type.
+     * 总是攻击
      */
     HOSTILE,
     /**
-     * The maid only attacks this entity type after being provoked.
+     * 被挑衅后才反击
      */
     NEUTRAL,
     /**
-     * The maid never attacks this entity type.
+     * 永不攻击
      */
     FRIENDLY;
 

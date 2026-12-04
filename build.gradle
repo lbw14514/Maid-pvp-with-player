@@ -19,7 +19,7 @@ repositories {
 }
 
 neoForge {
-    // The NeoForge version to build against
+    // 编译针对的 NeoForge 版本
     version = project.neo_version
 
     parchment {
@@ -47,12 +47,17 @@ neoForge {
 }
 
 dependencies {
-    // Touhou Little Maid is intentionally NOT a compile dependency.
-    // The bridge class reads its data through reflection, so this mod only
-    // needs NeoForge on the compile classpath.
+    // 车万女仆故意不做编译依赖 桥接类用反射读它的数据 编译期只需要 NeoForge
+    // 判定逻辑用 JUnit 5 按 README 的优先级表锁行为 版本钉死 5.14.5 与 1.14.5 是 Maven Central 上的 5.x 末版
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.5'
 }
 
-// Replace the ${...} placeholders in neoforge.mods.toml with gradle.properties values
+test {
+    useJUnitPlatform()
+}
+
+// 把 gradle.properties 的值填进 neoforge.mods.toml 的 ${...} 占位符
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
             minecraft_version      : minecraft_version,

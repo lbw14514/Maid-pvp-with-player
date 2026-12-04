@@ -1,8 +1,10 @@
 # Maid PvP with Player
 
-让 [车万女仆 (Touhou Little Maid)](https://modrinth.com/mod/touhou-little-maid) 的女仆可以和玩家战斗。
+让 [车万女仆 (Touhou Little Maid)](https://modrinth.com/mod/touhou-little-maid) 的女仆可以和玩家战斗
 
-默认不生效，需要手动开启并指定让哪只女仆参战。
+默认不生效 需要手动开启并指定让哪只女仆参战
+
+> **免责声明** 本模组是非官方附属模组 会改变女仆的战斗行为 先在测试存档验证再上正式服务器 存档损坏或服务器事故由使用者自行承担
 
 ## 环境要求
 
@@ -13,8 +15,8 @@
 | 车万女仆 Touhou Little Maid | 1.1.13+ |
 | Java | 21 |
 
-* **服务端**：以上全部 + 本模组 jar
-* **客户端**：Minecraft / NeoForge / 车万女仆必需，本模组可选（女仆 AI 跑在服务端，客户端不装本模组时逻辑依然生效）
+* **服务端** 以上全部 + 本模组 jar
+* **客户端** Minecraft / NeoForge / 车万女仆必需 本模组可选（女仆 AI 跑在服务端 客户端不装本模组时逻辑依然生效）
 
 ## 功能
 
@@ -42,11 +44,11 @@
 | 5 | 列表为「中立」 | 仅在被挑衅后反击 |
 | 6 | 列表为「敌对」，或 `maidPvpRespectAttackList = false` | 攻击 |
 
-「被挑衅」= 该玩家攻击过主人 / 主人攻击过该玩家 / 该玩家攻击过女仆。
+「被挑衅」= 该玩家攻击过主人 / 主人攻击过该玩家 / 该玩家攻击过女仆
 
 **一句话**：女仆要攻击某个玩家，必须同时满足 —— `maidPvpAttackPlayer` 为 true；该女仆攻击列表里有
 `minecraft:player` 且设为「敌对」或「中立」；若目标就是主人，还需 `maidPvpAttackOwner` 为 true。
-没有单独配置的女仆，行为与车万女仆原版完全一致。
+没有单独配置的女仆 行为与车万女仆原版完全一致
 
 ## 用法
 
@@ -54,7 +56,7 @@
 2. 开启总开关：把配置文件里的 `attackPlayer` 改成 `true`（游戏没开也能改），或者进世界后执行
    `/gamerule maidPvpAttackPlayer true`（需要 OP；单人需在创建世界时开作弊）
    * 创建世界时也可以在「游戏规则」界面里勾选，这三条规则归在「生物」分类下
-3. 指定哪只女仆参战：女仆 GUI → 攻击任务 → 配置 → 怪物列表输入 `minecraft:player` → 添加 → 点它切成「敌对」（见到就打）或「中立」（被挑衅才还手）
+3. 指定哪只女仆参战 女仆 GUI → 攻击任务 → 配置 → 怪物列表输入 `minecraft:player` → 添加 → 点它切成「敌对」（见到就打）或「中立」（被挑衅才还手）
 
 不想逐只配置：把 `maidPvpRespectAttackList` 改成 `false`，除主人外所有玩家都会被攻击。
 
@@ -94,8 +96,8 @@
 
 ## 实现
 
-在 `EntityMaid#canAttack` 处注入，覆盖车万女仆对玩家的硬编码排除；攻击列表通过反射读取，
-因此编译期不需要车万女仆依赖。
+在 `EntityMaid#canAttack` 处注入 覆盖车万女仆对玩家的硬编码排除 攻击列表通过反射读取
+因此编译期不需要车万女仆依赖
 
 三条开关通过 `GameRules.register` 注册成游戏规则（原版该方法为 private，NeoForge 已开放为
 public），注入点从女仆所在的 `Level` 读取规则值。
@@ -107,16 +109,16 @@ public），注入点从女仆所在的 `Level` 读取规则值。
 
 ## 构建
 
-需要 JDK 21。
+需要 JDK 21
 
 ```bash
 gradlew.bat build      # Windows
 ./gradlew build        # macOS / Linux
 ```
 
-产物：`build/libs/maid_pvp_with_player-1.0.0.jar`
+产物 `build/libs/maid_pvp_with_player-1.0.0.jar`
 
-开发环境运行需自备车万女仆，放入 `run/client/mods` 或 `run/server/mods`：
+开发环境运行需自备车万女仆 放入 `run/client/mods` 或 `run/server/mods`
 
 ```bash
 gradlew.bat runClient
@@ -126,14 +128,15 @@ gradlew.bat runServer
 ## 已验证
 
 * `gradlew build` 编译打包通过
-* 车万女仆 **1.1.13** 与 **1.5.3** 两个版本均实测通过：Mixin 注入成功、服务器正常启动
+* 车万女仆 **1.1.13** 与 **1.5.3** 两个版本均实测通过 Mixin 注入成功、服务器正常启动
 * 攻击列表读取与「敌对 / 中立 / 友好」判定逻辑已在真实女仆实体上逐条验证
 
 ## 版权与许可
 
-* 本模组代码原创，采用 **MIT** 许可，见 [LICENSE](LICENSE)。
-* 非官方附属模组，与车万女仆作者及团队无隶属、赞助或背书关系。
-* 仅通过 Mixin 在运行时修改女仆的目标判定，不包含、不打包、不再分发车万女仆的任何代码或素材。
+* 作者 雾雨卢本伟 本模组代码原创 采用 **MIT** 许可 见 [LICENSE](LICENSE)
+* 非官方附属模组 与车万女仆作者及团队无隶属、赞助或背书关系
+* 仅通过 Mixin 在运行时修改女仆的目标判定 不包含、不打包、不再分发车万女仆的任何代码或素材
+* 游戏规则开关与配置文件双向同步部分由贡献者 Lonmo 编写 署名原样保留
 
 ## English
 

@@ -12,14 +12,10 @@ import java.lang.reflect.Method;
 import java.util.Map;
 
 /**
- * Reads the per maid attack list (hostile / neutral / friendly) from Touhou Little Maid.
- * <p>
- * Everything is accessed through reflection on purpose: this way the mod compiles against
- * NeoForge only, and a maid mod update that renames the internal classes will just disable the
- * attack list support instead of crashing the game.
- * <p>
- * The data lives in {@code EntityMaid#getData(InitTaskData.ATTACK_LIST)} and is a
- * {@code Map<ResourceLocation, MonsterType>}.
+ * 用反射读车万女仆里每只女仆的攻击列表（敌对 / 中立 / 友好）
+ * 全走反射是为了只依赖 NeoForge 编译 女仆 mod 改了内部类名时最多丢掉攻击列表支持 不会崩游戏
+ * 数据在 {@code EntityMaid#getData(InitTaskData.ATTACK_LIST)} 里 类型是
+ * {@code Map<ResourceLocation, MonsterType>}
  */
 public final class MaidAttackList {
     private static final String ENTITY_MAID_CLASS =
@@ -34,6 +30,11 @@ public final class MaidAttackList {
     private static Field attackListKeyField;
     @Nullable
     private static Method getDataMethod;
+    // attackGroups() 的所在类只有拿到数据对象才知道 所以第一次读到时缓存 进程内只解析一次 失败不重试
+    @Nullable
+    private static volatile Method attackGroupsMethod;
+    private static volatile boolean attackGroupsMissing;
+    private static volatile boolean readFailureLogged;
 
     private MaidAttackList() {
     }
@@ -43,8 +44,7 @@ public final class MaidAttackList {
     }
 
     /**
-     * @return the attack list entry of the given entity type, or {@code null} when the maid has
-     * no entry for it (or when the maid mod data could not be read).
+     * @return 该实体类型的攻击列表项 没配置或读不出来时为 null
      */
     @Nullable
     public static AttackListType getAttackListType(TamableAnimal maid, ResourceLocation entityId) {
@@ -60,17 +60,58 @@ public final class MaidAttackList {
             if (data == null) {
                 return null;
             }
-            Method attackGroups = data.getClass().getMethod("attackGroups");
-            if (!(attackGroups.invoke(data) instanceof Map<?, ?> groups)) {
+            Method reader = attackGroupsReader(data);
+            if (reader == null) {
+                return null;
+            }
+            if (!(reader.invoke(data) instanceof Map<?, ?> groups)) {
                 return null;
             }
             if (groups.get(entityId) instanceof Enum<?> monsterType) {
                 return AttackListType.byName(monsterType.name());
             }
         } catch (Exception e) {
-            MaidPvpWithPlayer.LOGGER.debug("[Maid PvP with Player] Could not read the maid attack list", e);
+            // 女仆选目标每个 tick 都会走到这里 生产环境默认看不到 debug 日志 所以只提醒一次
+            if (!readFailureLogged) {
+                readFailureLogged = true;
+                MaidPvpWithPlayer.LOGGER.warn(
+                        "[Maid PvP with Player] Could not read the maid attack list, "
+                                + "the maid attack list will be ignored.", e);
+            }
         }
         return null;
+    }
+
+    /**
+     * attackGroups() 只有拿到数据对象才能按它的类解析 失败一次就不再试
+     */
+    @Nullable
+    private static Method attackGroupsReader(Object data) {
+        if (attackGroupsMissing) {
+            return null;
+        }
+        Method cached = attackGroupsMethod;
+        if (cached != null) {
+            return cached;
+        }
+        synchronized (MaidAttackList.class) {
+            if (attackGroupsMethod != null) {
+                return attackGroupsMethod;
+            }
+            if (attackGroupsMissing) {
+                return null;
+            }
+            try {
+                attackGroupsMethod = data.getClass().getMethod("attackGroups");
+                return attackGroupsMethod;
+            } catch (NoSuchMethodException e) {
+                attackGroupsMissing = true;
+                MaidPvpWithPlayer.LOGGER.warn(
+                        "[Maid PvP with Player] Touhou Little Maid has no attackGroups() method, "
+                                + "the maid attack list will be ignored.", e);
+                return null;
+            }
+        }
     }
 
     private static boolean resolve() {
